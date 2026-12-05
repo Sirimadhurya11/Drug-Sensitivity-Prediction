@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About the Project - DrugPredict AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #243247;
+            line-height: 1.7;
+        }
+
+        nav {
+            background: #172554;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        nav h2 {
+            color: white;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        nav a:hover {
+            color: #93c5fd;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            color: #1e3a8a;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            margin-bottom: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .card h2 {
+            color: #1e40af;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            margin-bottom: 12px;
+        }
+
+        .card ul {
+            padding-left: 25px;
+        }
+
+        .feature {
+            margin-bottom: 12px;
+        }
+
+        .note {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 18px;
+            border-radius: 5px;
+        }
+
+        .reference {
+            overflow-wrap: anywhere;
+        }
+
+        .reference a {
+            color: #2563eb;
+        }
+
+        .comparison-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .comparison-link:hover {
+            background: #1d4ed8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+            background: #172554;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                flex-direction: column;
+            }
+
+            nav a {
+                margin: 0 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>DrugPredict AI</h2>
+
+        <div>
+            <a href="/">Home</a>
+            <a href="/predict">Predict</a>
+            <a href="/history">History</a>
+            <a href="/about">About</a>
+            <a href="/model-comparison">Model Comparison</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <header class="heading">
+            <h1>About the Project</h1>
+            <p>Machine Learning Based Cancer Drug Sensitivity Prediction</p>
+        </header>
+
+        <section class="card">
+            <h2>1. Project Overview</h2>
+
+            <p>
+                DrugPredict AI is an academic mini-project that uses
+                machine learning to estimate anticancer drug response
+                for cancer cell lines.
+            </p>
+
+            <p>
+                The project is inspired by the PathDSP research approach,
+                which combines drug-related and cancer molecular features
+                to predict drug sensitivity.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>2. Research Paper</h2>
+
+            <p>
+                <strong>Title:</strong>
+                Explainable drug sensitivity prediction through cancer
+                pathway enrichment
+            </p>
+
+            <p>
+                <strong>Authors:</strong>
+                Yi-Ching Tang and Assaf Gottlieb
+            </p>
+
+            <p>
+                <strong>Journal:</strong>
+                Scientific Reports (2021)
+            </p>
+
+            <p class="reference">
+                <strong>Research paper:</strong>
+                <a href="https://doi.org/10.1038/s41598-021-84737-5"
+                   target="_blank" rel="noopener noreferrer">
+                    Read the original research paper
+                </a>
+            </p>
+
+            <p class="reference">
+                <strong>Original project:</strong>
+                <a href="https://github.com/TangYiChing/PathDSP"
+                   target="_blank" rel="noopener noreferrer">
+                    PathDSP GitHub repository
+                </a>
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>3. Input Features</h2>
+
+            <p>
+                Our implementation combines five feature groups:
+            </p>
+
+            <ul>
+                <li class="feature">
+                    <strong>CHEM:</strong> Chemical fingerprints
+                    representing drug molecular structure.
+                </li>
+
+                <li class="feature">
+                    <strong>DG-Net:</strong> Drug-related network
+                    pathway enrichment features.
+                </li>
+
+                <li class="feature">
+                    <strong>EXP:</strong> Gene expression features
+                    describing gene activity.
+                </li>
+
+                <li class="feature">
+                    <strong>MUT-Net:</strong> Mutation-related
+                    pathway features.
+                </li>
+
+                <li class="feature">
+                    <strong>CNV-Net:</strong> Copy number variation
+                    pathway features.
+                </li>
+            </ul>
+
+            <p>
+                The combined dataset used by this mini-project contains
+                452 drug features and 579 cell-line features, giving
+                1,031 input features per drug-cell-line pair.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>4. Machine Learning Algorithms</h2>
+
+            <p>
+                Six regression algorithms were trained and evaluated
+                using the same training and testing split:
+            </p>
+
+            <ul>
+                <li>Multi-Layer Perceptron (MLP) Regressor</li>
+                <li>Random Forest Regressor</li>
+                <li>Decision Tree Regressor</li>
+                <li>Support Vector Regression (Linear SVR)</li>
+                <li>Gradient Boosting Regressor</li>
+                <li>Linear Regression</li>
+            </ul>
+
+            <p>
+                The models learn relationships between drug features,
+                cancer cell-line features, and observed drug response.
+                Linear Regression was selected for the web application
+                because it achieved the lowest Mean Absolute Error (MAE).
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>5. Technology Stack</h2>
+
+            <ul>
+                <li>Python – Programming language</li>
+                <li>Flask – Web application backend</li>
+                <li>HTML and CSS – Frontend development</li>
+                <li>NumPy and Pandas – Data processing</li>
+                <li>Scikit-learn – Machine learning</li>
+                <li>SQLite – Prediction history database</li>
+                <li>Joblib – Saving and loading trained models</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>6. Model Evaluation Results</h2>
+
+            <p>
+                The six trained models were evaluated using three
+                regression metrics: MAE, RMSE, and R-squared (R²).
+            </p>
+
+            <p><strong>Selected Model: Linear Regression</strong></p>
+
+            <ul>
+                <li>Mean Absolute Error (MAE): 0.3762</li>
+                <li>Root Mean Squared Error (RMSE): 0.5098</li>
+                <li>R-squared (R²): 0.8230</li>
+            </ul>
+
+            <p>
+                Linear Regression was selected because it achieved
+                the lowest MAE among the six models.
+            </p>
+
+            <p>
+                The MLP Regressor achieved a slightly better RMSE
+                (0.5008) and R² (0.8292). Therefore, the selected
+                model does not have the best value for every metric.
+            </p>
+
+            <p>
+                <strong>Evaluation setup:</strong> 80% training data
+                and 20% testing data, using random_state=42.
+                The dataset contains 37,732 drug-cell-line samples
+                and 1,031 input features.
+            </p>
+
+            <p>
+                This random pair-level split may include the same
+                drugs and cell lines in both training and testing
+                sets. It does not establish performance on entirely
+                unseen drugs or cell lines.
+            </p>
+
+            <a href="/model-comparison" class="comparison-link">
+                View Complete Model Comparison
+            </a>
+        </section>
+
+        <section class="card">
+            <h2>7. Project Limitations</h2>
+
+            <div class="note">
+                This is an educational research demonstration.
+                Predictions are computational estimates and are not
+                validated clinical recommendations. The model has
+                not been established for selecting treatments for
+                individual patients.
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>8. Future Enhancements</h2>
+
+            <ul>
+                <li>Add explainable AI visualizations using SHAP.</li>
+                <li>Improve model validation and generalization testing.</li>
+                <li>Include interactive charts and prediction analysis.</li>
+                <li>Deploy the application to a cloud platform.</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>DrugPredict AI | Academic Mini Project</p>
+    </footer>
+
+</body>
+</html>

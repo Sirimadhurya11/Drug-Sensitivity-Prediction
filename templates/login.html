@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | DrugPredict AI</title>
+    <link rel="stylesheet" href="{{ url_for('auth.static', filename='css/auth.css') }}">
+</head>
+<body>
+<div class="auth-page">
+
+    <section class="brand-panel">
+        <div class="brand-logo">
+            <div class="logo-symbol">✚</div>
+            DrugPredict AI
+        </div>
+
+        <div class="brand-content">
+            <span class="eyebrow">AI-powered research platform</span>
+            <h1>Understand drug response with <span>AI.</span></h1>
+            <p>
+                Explore machine-learning-based drug sensitivity predictions
+                using cancer cell-line data, model comparisons and explainability.
+            </p>
+
+            <div class="feature-list">
+                <div class="feature">
+                    <span class="feature-icon">⌁</span>
+                    Drug sensitivity prediction
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">▥</span>
+                    Machine learning model comparison
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">✧</span>
+                    SHAP-based model explanations
+                </div>
+            </div>
+        </div>
+
+        <div class="brand-footer">
+            Research and educational demonstration · Not for clinical treatment decisions
+        </div>
+    </section>
+
+    <main class="form-panel">
+        <div class="form-card">
+            <div class="form-heading">
+                <span class="small-label">Welcome back</span>
+                <h2>Sign in to your account</h2>
+                <p>Enter your account details to continue to DrugPredict AI.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-button">Sign In →</button>
+            </form>
+
+            <div class="form-switch">
+                Don't have an account?
+                <a href="{{ url_for('auth.register') }}">Create an account</a>
+            </div>
+
+            <a class="back-link" href="{{ url_for('home') }}">← Back to home</a>
+        </div>
+    </main>
+
+</div>
+</body>
+</html>

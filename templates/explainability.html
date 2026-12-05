@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Explainability - DrugPredict AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #243247;
+            line-height: 1.7;
+        }
+
+        nav {
+            background: #172554;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        nav h2 {
+            color: white;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        nav a:hover {
+            color: #93c5fd;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            color: #1e3a8a;
+            margin-bottom: 10px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .card h2 {
+            color: #1e40af;
+            margin-bottom: 15px;
+        }
+
+        .chart {
+            width: 100%;
+            height: auto;
+            display: block;
+            margin-top: 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .note {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 18px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+            background: #172554;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                flex-direction: column;
+            }
+
+            nav a {
+                margin: 0 7px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>DrugPredict AI</h2>
+
+        <div>
+            <a href="/">Home</a>
+            <a href="/predict">Predict</a>
+            <a href="/history">History</a>
+            <a href="/about">About</a>
+            <a href="/model-comparison">Model Comparison</a>
+            <a href="/explainability">Explainability</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <header class="heading">
+            <h1>Model Explainability Using SHAP</h1>
+            <p>
+                Understanding the influence of input features
+                on machine learning predictions.
+            </p>
+        </header>
+
+        <section class="card">
+            <h2>1. What is SHAP?</h2>
+
+            <p>
+                SHAP stands for SHapley Additive exPlanations.
+                It is an explainable artificial intelligence
+                technique used to understand how individual
+                features contribute to a machine learning model's
+                predictions.
+            </p>
+
+            <p>
+                In this project, SHAP is used to analyze the
+                selected Linear Regression model and identify
+                which input features have the greatest influence
+                on its predicted drug response.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>2. SHAP Feature Importance</h2>
+
+            <p>
+                This bar chart displays the 20 most important
+                features ranked by their mean absolute SHAP values.
+                A larger value indicates a greater average
+                contribution magnitude in the analyzed samples.
+            </p>
+
+            <img
+                src="{{ url_for('static', filename='shap/shap_feature_importance.png') }}"
+                alt="SHAP feature importance bar chart"
+                class="chart"
+            >
+        </section>
+
+        <section class="card">
+            <h2>3. SHAP Summary Plot</h2>
+
+            <p>
+                The summary plot displays the distribution of
+                SHAP values for the analyzed features and samples.
+                It helps show how feature values are associated
+                with positive or negative contributions to
+                the model output.
+            </p>
+
+            <img
+                src="{{ url_for('static', filename='shap/shap_summary.png') }}"
+                alt="SHAP summary beeswarm plot"
+                class="chart"
+            >
+        </section>
+
+        <section class="card">
+            <h2>4. Top Influential Features</h2>
+
+            <p>
+                The analysis identified chemical fingerprint
+                features among the highest-ranked features.
+                It also identified pathway-related features,
+                including CNV_PID_GLYPICAN_1PATHWAY and
+                MUT_PID_P73PATHWAY, among the top 20.
+            </p>
+
+            <p>
+                These results describe model behavior on the
+                analyzed sample. They should not be interpreted
+                as proof that a feature biologically causes
+                drug sensitivity.
+            </p>
+        </section>
+
+        <section class="card">
+            <h2>5. SHAP Analysis Method</h2>
+
+            <ul>
+                <li>Selected model: Linear Regression</li>
+                <li>Total input features: 1,031</li>
+                <li>Background samples: Up to 100</li>
+                <li>Explained samples: Up to 500</li>
+                <li>Explainer: SHAP LinearExplainer</li>
+                <li>Feature ranking: Mean absolute SHAP value</li>
+            </ul>
+
+            <div class="note">
+                <strong>Research limitation:</strong>
+                SHAP explains the contributions of features
+                to this trained model's predictions. It does
+                not establish biological causation or clinical
+                effectiveness. The results depend on the
+                selected model and analyzed samples.
+            </div>
+        </section>
+
+        <div style="text-align: center;">
+            <a href="/" class="button">Back to Home</a>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>DrugPredict AI | Academic Mini Project</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | DrugPredict AI</title>
+    <link rel="stylesheet" href="{{ url_for('auth.static', filename='css/auth.css') }}">
+</head>
+<body>
+<div class="auth-page">
+
+    <section class="brand-panel">
+        <div class="brand-logo">
+            <div class="logo-symbol">✚</div>
+            DrugPredict AI
+        </div>
+
+        <div class="brand-content">
+            <span class="eyebrow">Your research workspace</span>
+            <h1>Discover insights through <span>intelligent research.</span></h1>
+            <p>
+                Create your account to access drug sensitivity predictions,
+                model performance analysis and explainable AI visualizations.
+            </p>
+
+            <div class="feature-list">
+                <div class="feature">
+                    <span class="feature-icon">✓</span>
+                    Personal prediction history
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">✓</span>
+                    Interactive research dashboard
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">✓</span>
+                    Explainable machine learning
+                </div>
+            </div>
+        </div>
+
+        <div class="brand-footer">
+            Research and educational demonstration · Not for clinical treatment decisions
+        </div>
+    </section>
+
+    <main class="form-panel">
+        <div class="form-card">
+            <div class="form-heading">
+                <span class="small-label">Get started</span>
+                <h2>Create your account</h2>
+                <p>Register to access your personal DrugPredict AI workspace.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.register') }}">
+                <div class="form-group">
+                    <label for="name">Full name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Create password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="At least 8 characters"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm password</label>
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Enter your password again"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-button">Create Account →</button>
+            </form>
+
+            <div class="form-switch">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}">Sign in</a>
+            </div>
+
+            <a class="back-link" href="{{ url_for('home') }}">← Back to home</a>
+        </div>
+    </main>
+
+</div>
+</body>
+</html>

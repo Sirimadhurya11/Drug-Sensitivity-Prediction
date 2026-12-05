@@ -1,0 +1,33 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Secrets
+.env
+.env.*
+
+# Local databases and user records
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# Original downloaded dataset
+data/processed_data.zip
+
+# Unused individual training models
+model/trained_models/
+
+# Generated local prediction explanation
+static/shap/local_prediction_shap.png
+
+# Logs and temporary files
+*.log
+.DS_Store
+# VS Code editor settings
+.vscode/

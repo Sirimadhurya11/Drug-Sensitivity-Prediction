@@ -1,0 +1,357 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Model Comparison - DrugPredict AI</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #243247;
+        }
+
+        nav {
+            background: #172554;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        nav h2 {
+            color: white;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #1e3a8a;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .best-card {
+            background: #e0f2fe;
+            border-left: 5px solid #0284c7;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .best-card h2 {
+            color: #075985;
+            margin-bottom: 10px;
+        }
+
+        .table-card, .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #1e3a8a;
+            margin-bottom: 18px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f1f5f9;
+        }
+
+        .winner {
+            background: #ecfdf5;
+            font-weight: bold;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 22px;
+        }
+
+        .chart-card {
+            min-width: 0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+        }
+
+        .note {
+            background: #eff6ff;
+            padding: 18px;
+            border-left: 4px solid #2563eb;
+            border-radius: 6px;
+            line-height: 1.7;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+            background: #172554;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                flex-direction: column;
+            }
+
+            nav a {
+                margin: 0 7px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>DrugPredict AI</h2>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/predict">Predict</a>
+        <a href="/history">History</a>
+        <a href="/model-comparison">Model Comparison</a>
+        <a href="/about">About</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <h1>Machine Learning Model Comparison</h1>
+
+    <p class="subtitle">
+        Performance evaluation of six regression algorithms
+        on the cancer drug-response dataset.
+    </p>
+
+    <section class="best-card">
+        <h2>Best Model: {{ best_model }}</h2>
+
+        <p>
+            This model was selected automatically based on
+            the lowest Mean Absolute Error (MAE) on the
+            held-out test dataset.
+        </p>
+    </section>
+
+    <section class="table-card">
+
+        <h2>Model Performance Results</h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Model</th>
+                        <th>MAE</th>
+                        <th>RMSE</th>
+                        <th>R² Score</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in results %}
+
+                    <tr class="{% if item['Model'] == best_model %}winner{% endif %}">
+
+                        <td>{{ loop.index }}</td>
+
+                        <td>{{ item['Model'] }}</td>
+
+                        <td>{{ "%.4f"|format(item['MAE']) }}</td>
+
+                        <td>{{ "%.4f"|format(item['RMSE']) }}</td>
+
+                        <td>{{ "%.4f"|format(item['R2']) }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="chart-grid">
+
+        <div class="chart-card">
+            <h2>MAE Comparison</h2>
+            <div class="chart-container">
+                <canvas id="maeChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h2>RMSE Comparison</h2>
+            <div class="chart-container">
+                <canvas id="rmseChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h2>R² Score Comparison</h2>
+            <div class="chart-container">
+                <canvas id="r2Chart"></canvas>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="note">
+
+        <strong>How to understand the metrics:</strong>
+
+        <ul>
+            <li>MAE: Lower values indicate smaller average prediction errors.</li>
+            <li>RMSE: Lower values indicate smaller errors, with larger errors penalized more.</li>
+            <li>R²: Higher values indicate a better fit to the test data.</li>
+        </ul>
+
+        <p>
+            The displayed scores are from a random 80:20
+            train-test split. They do not establish performance
+            on completely unseen drugs or cell lines.
+        </p>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>DrugPredict AI | Academic Mini Project</p>
+</footer>
+
+
+<script>
+
+    const modelNames = {{ results | map(attribute='Model') | list | tojson }};
+
+    const maeValues = {{ results | map(attribute='MAE') | list | tojson }};
+
+    const rmseValues = {{ results | map(attribute='RMSE') | list | tojson }};
+
+    const r2Values = {{ results | map(attribute='R2') | list | tojson }};
+
+
+    function createChart(elementId, label, values) {
+
+        new Chart(document.getElementById(elementId), {
+
+            type: "bar",
+
+            data: {
+                labels: modelNames,
+
+                datasets: [{
+                    label: label,
+                    data: values,
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    },
+
+                    x: {
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 25
+                        }
+                    }
+                }
+            }
+
+        });
+
+    }
+
+
+    createChart("maeChart", "MAE", maeValues);
+
+    createChart("rmseChart", "RMSE", rmseValues);
+
+    createChart("r2Chart", "R² Score", r2Values);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict Drug Sensitivity</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #243247;
+        }
+
+        nav {
+            background: #172554;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        nav h2 {
+            color: white;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        nav a:hover {
+            color: #93c5fd;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 55px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3a8a;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            text-align: center;
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        select {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 23px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            background: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .note {
+            margin-top: 22px;
+            padding: 15px;
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            border-radius: 5px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+            background: #172554;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 25px 15px;
+                padding: 25px 20px;
+            }
+
+            nav {
+                flex-direction: column;
+            }
+
+            nav a {
+                margin: 0 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <h2>DrugPredict AI</h2>
+
+        <div>
+            <a href="/">Home</a>
+            <a href="/predict">Predict</a>
+            <a href="/history">History</a>
+            <a href="/about">About</a>
+            <a href="/model-comparison">Model Comparison</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <h1>Predict Drug Sensitivity</h1>
+
+        <p class="description">
+            Select an anticancer drug and a cancer cell line
+            to estimate the drug response using our trained
+            machine learning model.
+        </p>
+
+        <form action="/predict" method="POST">
+
+            <label for="drug">Select Anticancer Drug</label>
+
+            <select id="drug" name="drug" required>
+                <option value="">-- Choose a drug --</option>
+
+                {% for drug in drugs %}
+                    <option value="{{ drug }}">{{ drug }}</option>
+                {% endfor %}
+
+            </select>
+
+            <label for="cell">Select Cancer Cell Line</label>
+
+            <select id="cell" name="cell" required>
+                <option value="">-- Choose a cell line --</option>
+
+                {% for cell in cells %}
+                    <option value="{{ cell }}">{{ cell }}</option>
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">Predict Drug Response</button>
+
+        </form>
+
+        <div class="note">
+            <strong>Note:</strong> This academic mini-project provides
+            an estimated response based on a machine learning model.
+            Its output is for educational and research demonstration
+            only and must not be used to make medical treatment decisions.
+        </div>
+
+    </main>
+
+    <footer>
+        <p>DrugPredict AI | Academic Mini Project</p>
+    </footer>
+
+</body>
+</html>
