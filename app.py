@@ -506,7 +506,7 @@ initialize_auth_database()
 
 if __name__ == "__main__":
 
-    print("\nDrugPredict AI application is starting...")
+    print("\nDrug Sensitivity Prediction application is starting...")
     print("Home/Login: http://127.0.0.1:5000")
     print("Register: http://127.0.0.1:5000/auth/register")
     print("Dashboard: http://127.0.0.1:5000/auth/dashboard")

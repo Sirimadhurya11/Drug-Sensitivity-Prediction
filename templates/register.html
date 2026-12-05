@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Account | DrugPredict AI</title>
+    <title>Create Account | Drug Sensitivity Prediction</title>
     <link rel="stylesheet" href="{{ url_for('auth.static', filename='css/auth.css') }}">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <section class="brand-panel">
         <div class="brand-logo">
             <div class="logo-symbol">✚</div>
-            DrugPredict AI
+            Drug Sensitivity Prediction
         </div>
 
         <div class="brand-content">
@@ -50,7 +50,7 @@
             <div class="form-heading">
                 <span class="small-label">Get started</span>
                 <h2>Create your account</h2>
-                <p>Register to access your personal DrugPredict AI workspace.</p>
+                <p>Register to access your personal Drug Sensitivity Prediction workspace.</p>
             </div>
 
             {% with messages = get_flashed_messages(with_categories=true) %}
@@ -118,7 +118,7 @@
                 <a href="{{ url_for('auth.login') }}">Sign in</a>
             </div>
 
-            <a class="back-link" href="{{ url_for('home') }}">← Back to home</a>
+            <a class="back-link" href="{{ url_for('home') }}">← Back to login</a>
         </div>
     </main>
 

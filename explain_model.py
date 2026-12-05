@@ -15,8 +15,8 @@ OUTPUT_DIR = BASE_DIR / "static" / "shap"
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-print("\nDrugPredict AI - SHAP Explainability")
-print("------------------------------------")
+print("\nDrug Sensitivity Prediction - SHAP Explainability")
+print("-------------------------------------------------")
 
 # Load trained model
 print("Loading trained model...")
