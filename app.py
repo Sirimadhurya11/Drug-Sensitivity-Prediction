@@ -1,3 +1,4 @@
+
 import os
 import sqlite3
 import json
@@ -31,12 +32,11 @@ app = Flask(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
 
+
 # --------------------------------------------------
 # APPLICATION CONFIGURATION
 # --------------------------------------------------
 
-# Set FLASK_SECRET_KEY in the deployment environment.
-# The fallback is only for local development.
 secret_key = os.environ.get("FLASK_SECRET_KEY")
 
 if not secret_key:
@@ -48,7 +48,6 @@ if not secret_key:
     secret_key = "local-development-key-change-before-deployment"
 
 app.config["SECRET_KEY"] = secret_key
-
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = (
@@ -66,14 +65,6 @@ MODEL_PATH = BASE_DIR / "model" / "drug_model.pkl"
 DATA_PATH = BASE_DIR / "data" / "training_data.npz"
 METRICS_PATH = BASE_DIR / "model" / "metrics.json"
 
-# Local development:
-#   database/predictions.db
-#
-# Render persistent disk:
-#   Set APP_DATA_DIR=/var/data
-#
-# Both prediction and authentication databases will use
-# this same directory after auth/routes.py is updated.
 DATA_DIR = Path(
     os.environ.get(
         "APP_DATA_DIR",
@@ -162,8 +153,6 @@ def initialize_database():
             )
         """)
 
-        # Add user_id to an existing database without
-        # deleting any previously stored predictions.
         cursor.execute("PRAGMA table_info(predictions)")
 
         columns = [
@@ -321,11 +310,28 @@ def generate_local_shap(input_vector):
 
 
 # --------------------------------------------------
-# HOME
+# ROOT PAGE - LOGIN FIRST
 # --------------------------------------------------
 
 @app.route("/")
 def home():
+
+    # If the user is already logged in,
+    # send them to their dashboard.
+    if session.get("user_id"):
+        return redirect(url_for("auth.dashboard"))
+
+    # If the user is not logged in,
+    # show the login page first.
+    return redirect(url_for("auth.login"))
+
+
+# --------------------------------------------------
+# OPTIONAL PUBLIC HOMEPAGE
+# --------------------------------------------------
+
+@app.route("/home")
+def public_home():
 
     return render_template(
         "index.html",
@@ -490,8 +496,6 @@ def explainability():
 # INITIALIZE DATABASES
 # --------------------------------------------------
 
-# This runs when the module is imported by Gunicorn as well
-# as when the application is started directly with Python.
 initialize_database()
 initialize_auth_database()
 
@@ -503,10 +507,10 @@ initialize_auth_database()
 if __name__ == "__main__":
 
     print("\nDrugPredict AI application is starting...")
-    print("Home: http://127.0.0.1:5000")
-    print("Login: http://127.0.0.1:5000/auth/login")
+    print("Home/Login: http://127.0.0.1:5000")
     print("Register: http://127.0.0.1:5000/auth/register")
     print("Dashboard: http://127.0.0.1:5000/auth/dashboard")
+    print("Public homepage: http://127.0.0.1:5000/home")
     print("Model comparison: http://127.0.0.1:5000/model-comparison")
     print("Global explainability: http://127.0.0.1:5000/explainability\n")
 
