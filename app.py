@@ -1,4 +1,3 @@
-
 import os
 import sqlite3
 import json
@@ -32,30 +31,68 @@ app = Flask(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
 
-# Use an environment variable for deployment.
+# --------------------------------------------------
+# APPLICATION CONFIGURATION
+# --------------------------------------------------
+
+# Set FLASK_SECRET_KEY in the deployment environment.
 # The fallback is only for local development.
-app.config["SECRET_KEY"] = os.environ.get(
-    "FLASK_SECRET_KEY",
-    "local-development-key-change-before-deployment"
-)
+secret_key = os.environ.get("FLASK_SECRET_KEY")
+
+if not secret_key:
+    if os.environ.get("RENDER") == "true":
+        raise RuntimeError(
+            "FLASK_SECRET_KEY must be configured in the deployment environment."
+        )
+
+    secret_key = "local-development-key-change-before-deployment"
+
+app.config["SECRET_KEY"] = secret_key
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.environ.get("RENDER") == "true"
+)
 
 app.register_blueprint(auth_bp, url_prefix="/auth")
+
+
+# --------------------------------------------------
+# FILE AND DATABASE PATHS
+# --------------------------------------------------
 
 MODEL_PATH = BASE_DIR / "model" / "drug_model.pkl"
 DATA_PATH = BASE_DIR / "data" / "training_data.npz"
 METRICS_PATH = BASE_DIR / "model" / "metrics.json"
-DATABASE_PATH = BASE_DIR / "database" / "predictions.db"
-SHAP_DIR = BASE_DIR / "static" / "shap"
 
+# Local development:
+#   database/predictions.db
+#
+# Render persistent disk:
+#   Set APP_DATA_DIR=/var/data
+#
+# Both prediction and authentication databases will use
+# this same directory after auth/routes.py is updated.
+DATA_DIR = Path(
+    os.environ.get(
+        "APP_DATA_DIR",
+        str(BASE_DIR / "database")
+    )
+)
+
+DATABASE_PATH = DATA_DIR / "predictions.db"
+
+SHAP_DIR = BASE_DIR / "static" / "shap"
 SHAP_DIR.mkdir(parents=True, exist_ok=True)
 
-# Load trained model
+
+# --------------------------------------------------
+# LOAD TRAINED MODEL AND DATASET
+# --------------------------------------------------
+
 model = joblib.load(MODEL_PATH)
 
-# Load dataset
 dataset = np.load(DATA_PATH, allow_pickle=True)
 
 X = dataset["X"]
@@ -78,9 +115,9 @@ cell_lookup = {
 }
 
 
-# --------------------------------
+# --------------------------------------------------
 # LOGIN REQUIRED DECORATOR
-# --------------------------------
+# --------------------------------------------------
 
 def login_required(view_function):
 
@@ -96,70 +133,83 @@ def login_required(view_function):
     return wrapped_view
 
 
-# --------------------------------
+# --------------------------------------------------
 # DATABASE INITIALIZATION
-# --------------------------------
+# --------------------------------------------------
 
 def initialize_database():
 
-    DATABASE_PATH.parent.mkdir(
+    DATA_DIR.mkdir(
         parents=True,
         exist_ok=True
     )
 
-    connection = sqlite3.connect(DATABASE_PATH)
-    cursor = connection.cursor()
+    connection = sqlite3.connect(
+        DATABASE_PATH,
+        timeout=30
+    )
 
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS predictions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            drug_name TEXT NOT NULL,
-            cell_line TEXT NOT NULL,
-            predicted_response REAL NOT NULL,
-            created_at TEXT NOT NULL
-        )
-    """)
+    try:
+        cursor = connection.cursor()
 
-    # Add user_id to existing databases without deleting old records.
-    cursor.execute("PRAGMA table_info(predictions)")
-    columns = [
-        column[1]
-        for column in cursor.fetchall()
-    ]
-
-    if "user_id" not in columns:
         cursor.execute("""
-            ALTER TABLE predictions
-            ADD COLUMN user_id INTEGER
+            CREATE TABLE IF NOT EXISTS predictions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                drug_name TEXT NOT NULL,
+                cell_line TEXT NOT NULL,
+                predicted_response REAL NOT NULL,
+                created_at TEXT NOT NULL
+            )
         """)
 
-    connection.commit()
-    connection.close()
+        # Add user_id to an existing database without
+        # deleting any previously stored predictions.
+        cursor.execute("PRAGMA table_info(predictions)")
+
+        columns = [
+            column[1]
+            for column in cursor.fetchall()
+        ]
+
+        if "user_id" not in columns:
+            cursor.execute("""
+                ALTER TABLE predictions
+                ADD COLUMN user_id INTEGER
+            """)
+
+        connection.commit()
+
+    finally:
+        connection.close()
 
 
 def get_prediction_history(user_id):
 
-    connection = sqlite3.connect(DATABASE_PATH)
-    cursor = connection.cursor()
+    connection = sqlite3.connect(
+        DATABASE_PATH,
+        timeout=30
+    )
 
-    cursor.execute("""
-        SELECT id, drug_name, cell_line,
-               predicted_response, created_at
-        FROM predictions
-        WHERE user_id = ?
-        ORDER BY id DESC
-    """, (user_id,))
+    try:
+        cursor = connection.cursor()
 
-    predictions = cursor.fetchall()
+        cursor.execute("""
+            SELECT id, drug_name, cell_line,
+                   predicted_response, created_at
+            FROM predictions
+            WHERE user_id = ?
+            ORDER BY id DESC
+        """, (user_id,))
 
-    connection.close()
+        return cursor.fetchall()
 
-    return predictions
+    finally:
+        connection.close()
 
 
-# --------------------------------
+# --------------------------------------------------
 # MODEL METRICS
-# --------------------------------
+# --------------------------------------------------
 
 def get_model_metrics():
 
@@ -179,9 +229,9 @@ def get_model_metrics():
     return metrics, successful_models
 
 
-# --------------------------------
+# --------------------------------------------------
 # LOCAL SHAP EXPLANATION
-# --------------------------------
+# --------------------------------------------------
 
 def generate_local_shap(input_vector):
 
@@ -270,9 +320,9 @@ def generate_local_shap(input_vector):
     return top_features
 
 
-# --------------------------------
+# --------------------------------------------------
 # HOME
-# --------------------------------
+# --------------------------------------------------
 
 @app.route("/")
 def home():
@@ -284,9 +334,9 @@ def home():
     )
 
 
-# --------------------------------
+# --------------------------------------------------
 # DRUG PREDICTION
-# --------------------------------
+# --------------------------------------------------
 
 @app.route("/predict", methods=["GET", "POST"])
 @login_required
@@ -322,7 +372,7 @@ def predict():
         "%Y-%m-%d %H:%M:%S"
     )
 
-    # Generate local SHAP explanation
+    # Generate local SHAP explanation.
     shap_error = None
     top_features = []
 
@@ -338,30 +388,37 @@ def predict():
         shap_image = None
         shap_error = str(error)
 
-    # Save prediction under the logged-in user
-    connection = sqlite3.connect(DATABASE_PATH)
-    cursor = connection.cursor()
+    # Save prediction under the logged-in user.
+    connection = sqlite3.connect(
+        DATABASE_PATH,
+        timeout=30
+    )
 
-    cursor.execute("""
-        INSERT INTO predictions
-        (
-            drug_name,
-            cell_line,
-            predicted_response,
+    try:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            INSERT INTO predictions
+            (
+                drug_name,
+                cell_line,
+                predicted_response,
+                created_at,
+                user_id
+            )
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            drug,
+            cell,
+            prediction,
             created_at,
-            user_id
-        )
-        VALUES (?, ?, ?, ?, ?)
-    """, (
-        drug,
-        cell,
-        prediction,
-        created_at,
-        session["user_id"]
-    ))
+            session["user_id"]
+        ))
 
-    connection.commit()
-    connection.close()
+        connection.commit()
+
+    finally:
+        connection.close()
 
     return render_template(
         "results.html",
@@ -375,9 +432,9 @@ def predict():
     )
 
 
-# --------------------------------
+# --------------------------------------------------
 # USER PREDICTION HISTORY
-# --------------------------------
+# --------------------------------------------------
 
 @app.route("/history")
 @login_required
@@ -393,9 +450,9 @@ def history():
     )
 
 
-# --------------------------------
+# --------------------------------------------------
 # ABOUT
-# --------------------------------
+# --------------------------------------------------
 
 @app.route("/about")
 def about():
@@ -403,9 +460,9 @@ def about():
     return render_template("about.html")
 
 
-# --------------------------------
+# --------------------------------------------------
 # MODEL COMPARISON
-# --------------------------------
+# --------------------------------------------------
 
 @app.route("/model-comparison")
 def model_comparison():
@@ -419,9 +476,9 @@ def model_comparison():
     )
 
 
-# --------------------------------
+# --------------------------------------------------
 # GLOBAL EXPLAINABILITY
-# --------------------------------
+# --------------------------------------------------
 
 @app.route("/explainability")
 def explainability():
@@ -429,14 +486,21 @@ def explainability():
     return render_template("explainability.html")
 
 
-# --------------------------------
-# START APPLICATION
-# --------------------------------
+# --------------------------------------------------
+# INITIALIZE DATABASES
+# --------------------------------------------------
+
+# This runs when the module is imported by Gunicorn as well
+# as when the application is started directly with Python.
+initialize_database()
+initialize_auth_database()
+
+
+# --------------------------------------------------
+# START APPLICATION LOCALLY
+# --------------------------------------------------
 
 if __name__ == "__main__":
-
-    initialize_database()
-    initialize_auth_database()
 
     print("\nDrugPredict AI application is starting...")
     print("Home: http://127.0.0.1:5000")
