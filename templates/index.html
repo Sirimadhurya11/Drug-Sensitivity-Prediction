@@ -36,11 +36,17 @@
         nav a {
             color: white;
             text-decoration: none;
-            margin-left: 20px;
+            margin-left: 16px;
+            display: inline-block;
         }
 
         nav a:hover {
             color: #93c5fd;
+        }
+
+        .auth-links {
+            border-left: 1px solid #64748b;
+            padding-left: 12px;
         }
 
         .hero {
@@ -129,17 +135,23 @@
             color: white;
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 700px) {
             .hero h1 {
                 font-size: 28px;
             }
 
             nav {
                 flex-direction: column;
+                text-align: center;
             }
 
             nav a {
-                margin: 0 8px;
+                margin: 7px;
+            }
+
+            .auth-links {
+                border-left: none;
+                padding-left: 0;
             }
         }
     </style>
@@ -152,10 +164,23 @@
 
         <div>
             <a href="/">Home</a>
-            <a href="/predict">Predict</a>
-            <a href="/history">History</a>
             <a href="/about">About</a>
             <a href="/model-comparison">Model Comparison</a>
+
+            {% if session.get('user_id') %}
+                <a href="/predict">Predict</a>
+                <a href="/history">History</a>
+
+                <span class="auth-links">
+                    <a href="/auth/dashboard">Dashboard</a>
+                    <a href="/auth/logout">Logout</a>
+                </span>
+            {% else %}
+                <span class="auth-links">
+                    <a href="/auth/login">Login</a>
+                    <a href="/auth/register">Register</a>
+                </span>
+            {% endif %}
         </div>
     </nav>
 
@@ -210,13 +235,19 @@
             <h2>How It Works</h2>
 
             <p>
-                1. Select an anticancer drug.<br>
-                2. Select a cancer cell line.<br>
-                3. Submit the selections to the prediction model.<br>
-                4. View the predicted drug response.
+                1. Create an account or log in.<br>
+                2. Select an anticancer drug.<br>
+                3. Select a cancer cell line.<br>
+                4. Submit your selections to the prediction model.<br>
+                5. View the predicted drug response and SHAP explanation.
             </p>
 
-            <a href="/predict" class="button">Start Prediction</a>
+            {% if session.get('user_id') %}
+                <a href="/predict" class="button">Start Prediction</a>
+            {% else %}
+                <a href="/auth/register" class="button">Create Account</a>
+                <a href="/auth/login" class="button">Login</a>
+            {% endif %}
 
         </section>
 
